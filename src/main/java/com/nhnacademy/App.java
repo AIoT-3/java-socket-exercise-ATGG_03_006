@@ -12,14 +12,30 @@
 
 package com.nhnacademy;
 
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.Scanner;
+
 /**
- * Hello world!
+ * Server Socket
  *
  */
-public class App 
-{
-    public static void main( String[] args )
-    {
-        System.out.println( "Hello World!" );
+public class App {
+    public static void main(String[] args) {
+        int port = 12345;
+
+        try (/* TODO: 서버 소켓을 생성합니다. */) {
+            // TODO: 서버 소켓 객체의 accept() 메서드를 이용해 클라이언트 접속을 기다립니다.
+
+            // TODO: 접속 후 생성된 소켓에서 InputStream을 얻어 Scanner 객체를 생성합니다.
+            while (!Thread.currentThread().isInterrupted()) {
+                System.out.println(scanner.nextLine());
+            }
+
+            scanner.close();
+        } catch (IOException e) {
+            System.err.println("에러가 발생했습니다: " + e.getMessage());
+        }
     }
 }
