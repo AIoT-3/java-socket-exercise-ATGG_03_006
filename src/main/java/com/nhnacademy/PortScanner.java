@@ -13,6 +13,7 @@
 package com.nhnacademy;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.LinkedList;
 import java.util.List;
@@ -72,6 +73,9 @@ public class PortScanner {
         for (int port = startPort; port <= endPort; port++) {
             try {
                 // TODO#1-1: 소켓을 생성하고, 정상적으로 생성될 경우 포트를 리스트에 추가하고 소켓을 닫지 않은 상태로 끝냅니다.
+                Socket socket = new Socket();
+                socket.connect(new InetSocketAddress(host, port), 100);
+                portList.add(port);
             } catch (IOException ignore) {
             }
         }
