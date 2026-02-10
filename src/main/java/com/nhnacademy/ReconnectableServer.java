@@ -31,6 +31,26 @@ public class ReconnectableServer {
          * TOOD#1-2: 소켓에서 데이터 송수신을 위한 I/O Stream을 가져와 관련 객체를 생성하고,
          * 클라이언트와 데이터를 주고 받습니다.
          */
+        if (socket == null || socket.isClosed()) {
+            throw new IllegalArgumentException("유효하지 않은 소켓입니다.");
+        }
+        try (Scanner socketIn = new Scanner(socket.getInputStream());
+             PrintStream socketOut = new PrintStream(socket.getOutputStream())){
+
+            System.out.println("통신을 시작합니다.");
+
+            while (socketIn.hasNextLine()) {
+                String line = socketIn.nextLine();
+                if (line.isEmpty()) {
+                    System.out.println("빈 메게지를 받았습니다. 연결을 종료합니다.");
+                    break;
+                }
+                System.out.println("수신 메세지: " + line);
+                socketOut.println(line);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static void main(String[] args) {
@@ -44,7 +64,16 @@ public class ReconnectableServer {
                  * TODO#1-3: 클라이언트 접속을 기다리며, 접속하여 생성되는 소켓으로 메시지를 주고 받습니다.
                  * 연결이 끊어지면, 다시 접속을 기다립니다.
                  */
+                try (Socket socket = serverSocket.accept()) {
+                    System.out.printf("클라이언트[%s:%d] 연결됨.%n",
+                            socket.getInetAddress().getHostAddress(), socket.getPort());
 
+                    echoHandler(socket);
+
+                    System.out.println("클라이언트와의 연결이 종료되었습니다. 재접속을 기다립니다.");
+                } catch (IOException e) {
+                    System.err.println("클라이언트 통신 중 오류: " + e.getMessage());
+                }
             }
         } catch (IOException e) {
             System.err.println("연결에 오류가 발생하였습니다: " + e.getMessage());
