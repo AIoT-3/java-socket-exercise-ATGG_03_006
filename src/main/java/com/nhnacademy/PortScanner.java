@@ -13,6 +13,7 @@
 package com.nhnacademy;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.LinkedList;
 import java.util.List;
@@ -38,10 +39,19 @@ public class PortScanner {
      */
     public PortScanner(String host, int startPort, int endPort) {
         // TODO#1-1: 시작과 끝을 반대로 입력한 경우, 변경해 줍니다.
-
+        if (startPort > endPort) {
+            int temp = startPort;
+            startPort = endPort;
+            endPort = temp;
+        }
         // TODO#1-2: 인수를 검증합니다. host는 null이 아니어야 하고, 포트는 1 ~ 65535내에서만 가능합니다.
         // 인수 검증을 실패한 경우, IllegalArgumentException을 발생 시킵니다.
-
+        if (host == null || host.isEmpty()) {
+            throw new IllegalArgumentException("Host는 null일 수 없습니다.");
+        }
+        if (startPort < MIN_PORT || endPort > MAX_PORT) {
+            throw new IllegalArgumentException("Port는 1 ~ 65535 내에서만 가능합니다.");
+        }
         this.host = host;
         this.startPort = startPort;
         this.endPort = endPort;
@@ -63,35 +73,36 @@ public class PortScanner {
     public void scan() {
 
         // TODO#1-3: 이전에 스캔하여 찾은 목록을 삭제합니다.
-
+        portList.clear();
         for (int port = startPort; port <= endPort; port++) {
             // TODO#1-4: 소켓을 생성해 정상적으로 연결되는 경우, 포트를 저장합니다.
-            try {
+            try (Socket socket = new Socket()) {
+                socket.connect(new InetSocketAddress(host, port), 200);
+                portList.add(port);
             } catch (IOException ignore) {
             }
         }
     }
+        /**
+         * Main 메소드는 포트 스캐너를 실행하는 메소드입니다.
+         *
+         * @param args 명령행 인수
+         */
+        public static void main (String[]args){
+            String host = "localhost";
+            // TODO#2-1: 찾고자 하는 포트 범위의 시작을 지정하세요.
+            int startPort = 1;
+            // TODO#2-2: 찾고자 하는 포트 범위의 마지막을 지정하세요.
+            int endPort = 10000;
 
-    /**
-     * Main 메소드는 포트 스캐너를 실행하는 메소드입니다.
-     *
-     * @param args 명령행 인수
-     */
-    public static void main(String[] args) {
-        String host = "localhost";
-        // TODO#2-1: 찾고자 하는 포트 범위의 시작을 지정하세요.
-        int startPort = MIN_PORT;
-        // TODO#2-2: 찾고자 하는 포트 범위의 마지막을 지정하세요.
-        int endPort = MAX_PORT;
-
-        PortScanner portScanner = new PortScanner(host, startPort, endPort);
-        portScanner.scan();
-        if (!portScanner.getPortList().isEmpty()) {
-            for (Integer port : portScanner.getPortList()) {
-                System.out.printf("포트[%5d]가 열려 있습니다.%n", port);
+            PortScanner portScanner = new PortScanner(host, startPort, endPort);
+            portScanner.scan();
+            if (!portScanner.getPortList().isEmpty()) {
+                for (Integer port : portScanner.getPortList()) {
+                    System.out.printf("포트[%5d]가 열려 있습니다.%n", port);
+                }
+            } else {
+                System.out.printf("요청하신 범위[%d ~ %d]내에 열려 있는 포트가 없습니다.%n", startPort, endPort);
             }
-        } else {
-            System.out.printf("요청하신 범위[%d ~ %d]내에 열려 있는 포트가 없습니다.%n", startPort, endPort);
         }
     }
-}
