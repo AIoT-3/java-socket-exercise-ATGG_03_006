@@ -42,7 +42,7 @@ public class MessageServer implements Runnable {
 
         //TODO#1-4 port를 이용해서  serverSocket을 생성 합니다.
         try {
-            serverSocket = new ServerSocket(this.port);
+            serverSocket = new ServerSocket(port);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -61,7 +61,7 @@ public class MessageServer implements Runnable {
                   printWriter 객체를 생성할 때 autoFlush에 대한 설정이 있습니다.(아래 링크를 참조 합니다.)
                   https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintWriter.html
                 */
-                PrintWriter out = new PrintWriter(client.getOutputStream(),false);
+                PrintWriter clientOut = new PrintWriter(new OutputStreamWriter(client.getOutputStream()));
             ){
                 /*TODO#1-8 cleint의 address(IP), PORT 를 로그로 출력 합니다.
                     - InetAddress 를 이용해서  address를 구합니다.
@@ -74,7 +74,7 @@ public class MessageServer implements Runnable {
                 log.debug("ip:{},port:{}", address, port);
 
                 //recvMessage는 clent가 server로 전송하는 message를 받기 위한 변수 입니다.
-                String recvMessage;
+                String recvMessage = null;
 
                 /* TODO#1-9 (recvMessage = clientIn.readLine()) != null 아니면 즉 cleint 전송 받은 message null 아니면
                     client로부터 전송 받은 recvMessage를 다시 client에게 전송 합니다.
@@ -84,8 +84,8 @@ public class MessageServer implements Runnable {
                 while ((recvMessage = clientIn.readLine()) != null) {
                     log.debug("[server]recv-message:{}", recvMessage);
 
-                    out.println(recvMessage);
-                    out.flush();
+                    clientOut.println(recvMessage);
+                    clientOut.flush();
                 }
             } catch (Exception e){
                 log.debug("{}",e.getMessage(),e);
