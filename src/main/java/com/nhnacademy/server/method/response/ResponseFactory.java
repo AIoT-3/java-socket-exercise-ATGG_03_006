@@ -31,12 +31,13 @@ public class ResponseFactory {
          * TODO#1-9 responseList에서 parameter로 전달된 method에 해당된 구현체를 반환 합니다.
          * response가 존재하지 않다면 ResponseNotFoundException을 발생합니다.
          */
-        for (Response response : responseList) {
+        Response response = null;
+        for (Response r : responseList) {
             // 이전에 인터페이스에 구현한 validate 메서드를 사용하여 일치하는지 확인합니다.
-            if (response.validate(method)) {
-                return response;
+            if (r.validate(method)) {
+                response = r;
             }
         }
-        return null;
+        return response;
     }
 }

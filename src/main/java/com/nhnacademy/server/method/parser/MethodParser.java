@@ -28,15 +28,18 @@ public class MethodParser {
          * - message "" or null 이면 null을 반환 합니다.
          * - 파싱한 결과는 MethodAndValue로 반환 합니다.
          */
-        if (StringUtils.isEmpty(message)) {
-            return null;
+        if (message == null) {
+            throw new IllegalArgumentException("message는 null이 될 수 없습니다.");
         }
-        String[] parts = message.trim().split("\\s+", 2);
-
-        String method = parts[0];
-        String value = (parts.length > 1) ? parts[1] : "";
-
-        return new MethodAndValue(method, value);
+        String[] s = message.split(" ");
+        if(s.length > 0) {
+            if(s.length == 1) {
+                return new MethodAndValue(s[0], "");
+            } else {
+                return new MethodAndValue(s[0], s[1]);
+            }
+        }
+        return null;
     }
 
     public static class MethodAndValue {
