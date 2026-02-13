@@ -36,7 +36,11 @@ public class ResponseFactory {
             // 이전에 인터페이스에 구현한 validate 메서드를 사용하여 일치하는지 확인합니다.
             if (r.validate(method)) {
                 response = r;
+                break;
             }
+        }
+        if (response == null) {
+            throw new ResponseNotFoundException();
         }
         return response;
     }
