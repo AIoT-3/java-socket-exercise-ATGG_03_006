@@ -18,10 +18,7 @@ import com.nhnacademy.server.runnable.MessageServer;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.PrintStream;
+import java.io.*;
 
 /**
  * MessageClient 클래스의 테스트 클래스입니다.
@@ -38,7 +35,7 @@ class MessageClientTest {
      * 모든 테스트가 시작되기 전에 서버 스레드를 시작합니다.
      */
     @BeforeAll
-    static void beforeAllSetUp() {
+    static void beforeAllSetUp() throws IOException {
         messageServer = new MessageServer();
         serverThread = new Thread(messageServer);
         serverThread.start();
@@ -54,7 +51,10 @@ class MessageClientTest {
         Assertions.assertAll(
         // TODO#2-9 serverAddress is null or serverPort <=0 IllegalArgumentException
         // 발생하는지 검증 합니다.
-
+                () -> Assertions.assertThrows(IllegalArgumentException.class, () -> new MessageClient(null, 8888)),
+                () -> Assertions.assertThrows(IllegalArgumentException.class, () -> new MessageClient("", 8888)),
+                () -> Assertions.assertThrows(IllegalArgumentException.class, () -> new MessageClient("localhost", 0)),
+                () -> Assertions.assertThrows(IllegalArgumentException.class, () -> new MessageClient("localhost", -1))
         );
     }
 
@@ -63,9 +63,10 @@ class MessageClientTest {
      */
     @Test
     @DisplayName("instance of runnable")
-    void instanceOfRunable() {
+    void instanceOfRunnable() {
         // TODO#2-10 MessageClient의 instance가 runnable을 구현했는지 검증 합니다.
-
+        MessageClient client = new MessageClient();
+        Assertions.assertTrue(client instanceof Runnable);
     }
 
     /**
@@ -89,18 +90,23 @@ class MessageClientTest {
         System.setOut(printStream);
 
         // TODO#2-11 MessageClient 객체를 생성하고 시작 합니다.
-        MessageClient messageClient = null;
+        MessageClient messageClient = new MessageClient("localhost", 8888);
+        Thread clientThread = new Thread(messageClient);
+        clientThread.start();
 
         // 2초 sleep
         Thread.sleep(2000);
 
         // TODO#2-12 System in/out 원래대로 복원 합니다.
+        System.setIn(originalSystemIn);
+        System.setOut(originalSystemOut);
 
         log.debug("print-message:{}", testOut.toString());
 
         // TODO#2-13 client에서 "[client]recv-message:hello" 출력되었는지 ByteArrayOutputStream
         // testOut을 이용하여 검증 합니다.
-
+        Assertions.assertTrue(testOut.toString().contains("[client]recv-message:hello"));
+        clientThread.interrupt();
     }
 
     /**
