@@ -11,7 +11,7 @@
   -->
 
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.nhnacademy</groupId>
@@ -41,7 +41,6 @@
   </dependencyManagement>
 
   <dependencies>
-    <!-- junit5 -->
     <dependency>
       <groupId>org.junit.platform</groupId>
       <artifactId>junit-platform-launcher</artifactId>
@@ -58,7 +57,6 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- logging -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
@@ -76,22 +74,17 @@
       <artifactId>commons-lang3</artifactId>
       <version>3.16.0</version>
     </dependency>
-    <!--TODO#1 Reflection 관련 api 추가
-      https://mvnrepository.com/artifact/org.reflections/reflections
-    -->
+
     <dependency>
       <groupId>org.reflections</groupId>
       <artifactId>reflections</artifactId>
       <version>0.10.2</version>
     </dependency>
 
-
   </dependencies>
 
   <build>
-
     <plugins>
-
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
@@ -128,10 +121,8 @@
               </transformers>
             </configuration>
           </execution>
-
         </executions>
       </plugin>
-
     </plugins>
   </build>
 </project>
