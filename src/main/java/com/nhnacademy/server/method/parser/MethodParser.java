@@ -26,6 +26,7 @@ public class MethodParser {
             String value = message.substring(messages[0].length());
             return new MethodAndValue(messages[0], value.trim());
         }
+
         return null;
     }
 
