@@ -22,14 +22,13 @@ public class LoginResponse implements Response {
     @Override
     public String getMethod() {
         //TODO#4-1 method = login 설정 합니다.
-        return "";
+        return "login";
     }
 
     @Override
     public String execute(String value) {
         /*TODO#4-2 login list 형태로 호출하면 , 즉 value == "list" 이면 로그인된 전체 id를 출력 합니다.
             login list
-
             marco
             nhnacademy
             ann
@@ -37,19 +36,23 @@ public class LoginResponse implements Response {
             landy
             ...
         */
-
-
+        if ("list".equalsIgnoreCase(value)) {
+            List<String> clientIds = MessageServer.getClientIds();
+            return String.join(System.lineSeparator(), clientIds);
+        }
         /*TODO#4-3 MessageServer.addClient()를 이용해서 clientMap에 client Socket을 추가 합니다.
             client Socket은 Session을 이용해서 획득할 수 있습니다.
         */
-        boolean loginSuccess = false;
+        boolean loginSuccess = MessageServer.addClient(value, Session.getCurrentSocket());
 
         /*TODO#4-4 loginSuccess == true 이면 Session.initializeId를 호출해서 현제 clinet의 id를 설정 합니다.
              - login success!를 client에게 반환 합니다.
         */
-
-
+        if (loginSuccess) {
+            Session.initializeId(value);
+            return "login success!";
+        }
         //TODO#4-5 loginSuccess == false이면 "login fail!" 반환 합니다.
-        return "";
+        return "login fail!";
     }
 }

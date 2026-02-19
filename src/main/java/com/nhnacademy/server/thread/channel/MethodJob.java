@@ -37,7 +37,7 @@ public class MethodJob implements Executable {
     @Override
     public void execute() {
         //TODO#3-1 execute method 실행시 Session.initializeSocket()를 호출해서 client socket을 등록 합니다.
-
+        Session.initializeSocket(client);
         try (
              BufferedReader clientIn = new BufferedReader(new InputStreamReader(client.getInputStream()));
              PrintWriter out = new PrintWriter(client.getOutputStream(), false);
@@ -68,6 +68,9 @@ public class MethodJob implements Executable {
         }finally {
             try {
                 if(Objects.nonNull(client)){
+                    if (Session.isLogin()) {
+                        MessageServer.removeClient(Session.getCurrentId());
+                    }
                     client.close();
                     log.debug("client 정상종료");
 
@@ -80,7 +83,7 @@ public class MethodJob implements Executable {
                 log.error("error-client-close : {}",e.getMessage(),e);
             }
             //TODO#3-3 Session.reset()을 호출해서 초기화 합니다.
-
+            Session.reset();
         }
     }
 }
